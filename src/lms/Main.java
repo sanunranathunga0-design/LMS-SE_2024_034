@@ -3,28 +3,36 @@ package lms;
 import lms.model.*;
 import lms.service.Library;
 
-public class Main{
-    static void main(String[] args) {
+public class Main {
+    public static void main(String[] args) {
         Library library = new Library();
 
-        Book b1 = new Book("B001", "Harry Potter", "J K Rowling");
-        Book b2 = new Book("B004", "The Lightning Thief", "Rick Riordan");
-        DVD d1 = new DVD("D001", "Introduction to Algorithms", 145);
+        Book book = new Book("B001", "Clean Code", "Robert C. Martin");
+        DVD dvd = new DVD("D001", "Introduction to Algorithms", 120);
+        Magazine mag = new Magazine("G001", "Software Weekly", 42);
 
-        library.addItem(b1);
-        library.addItem(b2);
-        library.addItem(d1);
-        library.addMember(new Student("M000-0798", "Sandun"));
-        library.addMember(new Staff("M00-0850", "Kamal"));
+        library.addItem(book);
+        library.addItem(dvd);
+        library.addItem(mag);
 
-        library.listItems();
-        library.listMembers();
+        Student nadeesha = new Student("M001", "Nadeesha Perera");
+        Staff kasun = new Staff("M002", "Mr. Kasun Silva");
+        library.addMember(nadeesha);
+        library.addMember(kasun);
 
         library.printAllLateFees(3);
 
-        library.streamIfPossible(d1);
-        library.streamIfPossible(b1);
 
+        System.out.println("--- Loans ---");
+        library.lend(book, nadeesha);
+        library.lend(book, kasun);
+        library.lend(dvd, kasun);
+        library.lend(mag, kasun);
+
+        System.out.println("--- Reservations ---");
+        library.reserveIfPossible(book, kasun);
+        library.reserveIfPossible(dvd, nadeesha);
+
+        library.printMembersByActivity();
     }
-
 }

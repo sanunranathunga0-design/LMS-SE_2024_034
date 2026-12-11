@@ -1,0 +1,30 @@
+package lms;
+
+import lms.model.*;
+import lms.service.Library;
+
+public class Main{
+    static void main(String[] args) {
+        Library library = new Library();
+
+        Book b1 = new Book("B001", "Harry Potter", "J K Rowling");
+        Book b2 = new Book("B004", "The Lightning Thief", "Rick Riordan");
+        DVD d1 = new DVD("D001", "Introduction to Algorithms", 145);
+
+        library.addItem(b1);
+        library.addItem(b2);
+        library.addItem(d1);
+        library.addMember(new Student("M000-0798", "Sandun"));
+        library.addMember(new Staff("M00-0850", "Kamal"));
+
+        library.listItems();
+        library.listMembers();
+
+        library.printAllLateFees(3);
+
+        library.streamIfPossible(d1);
+        library.streamIfPossible(b1);
+
+    }
+
+}

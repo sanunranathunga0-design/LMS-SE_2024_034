@@ -1,6 +1,7 @@
 package lms.model;
 
 import lms.exception.ItemNotAvailableException;
+
 public abstract class LibraryItem implements Loanable {
     private String id;
     private String title;
@@ -27,7 +28,6 @@ public abstract class LibraryItem implements Loanable {
         this.title = title;
     }
 
-
     @Override
     public void loan(Member member) throws ItemNotAvailableException {
         if (isBorrowed) {
@@ -40,7 +40,6 @@ public abstract class LibraryItem implements Loanable {
         isBorrowed = true;
         borrower = member;
         member.incrementBorrowedCount();
-        System.out.println(title + " loaned to " + member.getName());
     }
 
     @Override
@@ -51,7 +50,6 @@ public abstract class LibraryItem implements Loanable {
         borrower.decrementBorrowedCount();   // free the member's slot
         borrower = null;
         isBorrowed = false;
-        System.out.println(title + " returned.");
     }
 
     public Member getBorrower() { return borrower; }

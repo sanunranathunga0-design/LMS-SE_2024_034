@@ -34,6 +34,19 @@ public class LibraryController {
     }
 
     public List<LibraryItem> getItems() { return library.getItems(); }
+
+    public List<LibraryItem> search(String text) {
+        return (text == null || text.isBlank()) ? library.getItems() : library.search(text);
+    }
+
+    public String loanReport() {
+        var counts = library.loansPerMember();
+        if (counts.isEmpty()) return "No items are currently on loan.";
+        StringBuilder sb = new StringBuilder("Items currently on loan:\n");
+        counts.forEach((name, n) -> sb.append("  ").append(name).append(": ").append(n).append('\n'));
+        sb.append("\nAvailable: ").append(library.availableItems().size());
+        return sb.toString();
+    }
     public List<Member> getMembers() { return library.getMembers(); }
 
     private int parseWholeNumber(String text, String label) {

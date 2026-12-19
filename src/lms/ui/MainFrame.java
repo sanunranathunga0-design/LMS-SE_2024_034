@@ -5,10 +5,12 @@ import lms.exception.ItemNotAvailableException;
 import lms.exception.MemberNotFoundException;
 import lms.model.*;
 import lms.service.LibraryController;
+import lms.service.OverdueChecker;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
+
 
 public class MainFrame extends JFrame {
 
@@ -27,6 +29,9 @@ public class MainFrame extends JFrame {
     private final JButton returnButton = new JButton("Return");
     private final JButton reportButton = new JButton("Loan Report");
     private final JButton historyButton = new JButton("Loan History");
+    private final JButton importButton = new JButton("Import Sample Books");
+    private final JProgressBar progressBar = new JProgressBar(0, 100);
+    private final JLabel overdueLabel = new JLabel("Overdue: checking...");
     private final JButton newMemberButton = new JButton("New Member...");
     private final JTextField searchField = new JTextField(16);
     private final JButton searchButton = new JButton("Search");
@@ -62,6 +67,7 @@ public class MainFrame extends JFrame {
         tools.add(newMemberButton);
         tools.add(reportButton);
         tools.add(historyButton);
+        tools.add(importButton);
         JPanel toolsHolder = new JPanel(new BorderLayout());
         toolsHolder.setBorder(BorderFactory.createEmptyBorder(10, 0, 0, 0));
         toolsHolder.add(tools, BorderLayout.NORTH);
@@ -79,13 +85,19 @@ public class MainFrame extends JFrame {
         north.add(heading, BorderLayout.NORTH);
         north.add(searchBar, BorderLayout.CENTER);
 
-       JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 6));
+        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 6));
         buttons.add(new JLabel("Member:"));
         buttons.add(memberBox);
         buttons.add(borrowButton);
         buttons.add(returnButton);
         JPanel south = new JPanel(new BorderLayout());
         south.add(statusLabel, BorderLayout.WEST);
+        progressBar.setStringPainted(true);
+        progressBar.setVisible(false);
+        JPanel middle = new JPanel(new FlowLayout(FlowLayout.CENTER, 12, 6));
+        middle.add(overdueLabel);
+        middle.add(progressBar);
+        south.add(middle, BorderLayout.CENTER);
         south.add(buttons, BorderLayout.EAST);
 
         setLayout(new BorderLayout());
@@ -102,6 +114,10 @@ public class MainFrame extends JFrame {
 
         loadMembers();
         refreshTable();
+
+        OverdueChecker.start(controller, 3000, count ->
+                SwingUtilities.invokeLater(() -> overdueLabel.setText(
+                        "Overdue (>" + LibraryController.loanDays() + " days): " + count)));
     }
 
     private void wireEvents() {
@@ -114,6 +130,7 @@ public class MainFrame extends JFrame {
                 controller.loanReport(), "Loan report", JOptionPane.INFORMATION_MESSAGE));
         historyButton.addActionListener(e -> onHistory());
         newMemberButton.addActionListener(e -> onNewMember());
+        importButton.addActionListener(e -> onImport());
     }
 
     private void onAdd() {
@@ -177,6 +194,18 @@ public class MainFrame extends JFrame {
         } catch (IllegalArgumentException | DataAccessException ex) {
             showError("Cannot add member", ex.getMessage());
         }
+    }
+
+    private void onImport() {
+        importButton.setEnabled(false);
+        progressBar.setValue(0);
+        progressBar.setString(null);
+        progressBar.setVisible(true);
+        new ImportWorker(controller, progressBar, () -> {
+            importButton.setEnabled(true);
+            refreshTable();
+            setStatus("Import finished");
+        }).execute();                         // returns immediately; the GUI stays responsive
     }
 
     private void onHistory() {

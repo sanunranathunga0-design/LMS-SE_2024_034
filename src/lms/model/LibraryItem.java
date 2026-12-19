@@ -28,6 +28,7 @@ public abstract class LibraryItem implements Loanable {
         this.title = title;
     }
 
+
     @Override
     public void loan(Member member) throws ItemNotAvailableException {
         if (isBorrowed) {

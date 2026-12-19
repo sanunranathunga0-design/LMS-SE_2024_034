@@ -7,10 +7,8 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-
 public class LoanDAO {
 
-    /** A small immutable data holder (a Java record). */
     public record OpenLoan(String itemId, String memberId) { }
 
     public void recordLoan(String itemId, String memberId) {
@@ -38,7 +36,6 @@ public class LoanDAO {
         }
     }
 
-    /** Used at start-up to restore "who has what". */
     public List<OpenLoan> findOpenLoans() {
         String sql = "SELECT item_id, member_id FROM loans WHERE returned_at IS NULL";
         List<OpenLoan> result = new ArrayList<>();
@@ -52,7 +49,20 @@ public class LoanDAO {
         return result;
     }
 
-    /** A JOIN across three tables: rows of {borrowed, item title, member name, returned}. */
+    public int countOverdue(int days) {
+        String sql = "SELECT COUNT(*) FROM loans WHERE returned_at IS NULL AND borrowed_at < ?";
+        try (Connection con = Database.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, LocalDateTime.now().minusDays(days).toString());
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                return rs.getInt(1);
+            }
+        } catch (SQLException e) {
+            throw new DataAccessException("Could not count overdue loans", e);
+        }
+    }
+
     public List<String[]> history() {
         String sql = "SELECT l.borrowed_at, i.title, m.name, l.returned_at "
                    + "FROM loans l "

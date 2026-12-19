@@ -27,26 +27,25 @@ public final class Database {
         return con;
     }
 
-    /** Creates the tables if they do not exist yet. Safe to call every start-up. */
     public static void init() {
         String[] ddl = {
-                "CREATE TABLE IF NOT EXISTS items ("
-                        + " id VARCHAR(20) PRIMARY KEY,"
-                        + " type VARCHAR(10) NOT NULL,"
-                        + " title VARCHAR(200) NOT NULL,"
-                        + " detail VARCHAR(200) NOT NULL)",
-                "CREATE TABLE IF NOT EXISTS members ("
-                        + " id VARCHAR(20) PRIMARY KEY,"
-                        + " name VARCHAR(100) NOT NULL,"
-                        + " type VARCHAR(10) NOT NULL)",
-                "CREATE TABLE IF NOT EXISTS loans ("
-                        + " item_id VARCHAR(20) NOT NULL,"
-                        + " member_id VARCHAR(20) NOT NULL,"
-                        + " borrowed_at VARCHAR(30) NOT NULL,"
-                        + " returned_at VARCHAR(30),"
-                        + " PRIMARY KEY (item_id, borrowed_at),"
-                        + " FOREIGN KEY (item_id) REFERENCES items(id),"
-                        + " FOREIGN KEY (member_id) REFERENCES members(id))"
+            "CREATE TABLE IF NOT EXISTS items ("
+                + " id VARCHAR(20) PRIMARY KEY,"
+                + " type VARCHAR(10) NOT NULL,"
+                + " title VARCHAR(200) NOT NULL,"
+                + " detail VARCHAR(200) NOT NULL)",
+            "CREATE TABLE IF NOT EXISTS members ("
+                + " id VARCHAR(20) PRIMARY KEY,"
+                + " name VARCHAR(100) NOT NULL,"
+                + " type VARCHAR(10) NOT NULL)",
+            "CREATE TABLE IF NOT EXISTS loans ("
+                + " item_id VARCHAR(20) NOT NULL,"
+                + " member_id VARCHAR(20) NOT NULL,"
+                + " borrowed_at VARCHAR(30) NOT NULL,"
+                + " returned_at VARCHAR(30),"
+                + " PRIMARY KEY (item_id, borrowed_at),"
+                + " FOREIGN KEY (item_id) REFERENCES items(id),"
+                + " FOREIGN KEY (member_id) REFERENCES members(id))"
         };
         try (Connection con = getConnection(); Statement st = con.createStatement()) {
             for (String sql : ddl) st.execute(sql);

@@ -1,10 +1,11 @@
 package lms.exception;
 
+
 public class MemberNotFoundException extends RuntimeException {
     private final String memberId;
 
     public MemberNotFoundException(String memberId) {
-        super("No member with this id '" + memberId + "'");
+        super("No member with id '" + memberId + "'");
         this.memberId = memberId;
     }
 

@@ -4,6 +4,7 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
+
 public class Repository<T> {
 
     private final Map<String, T> store = new LinkedHashMap<>();   // keeps insertion order
@@ -21,7 +22,7 @@ public class Repository<T> {
         store.put(id, entity);
     }
 
-    public Optional<T> findById(String id) {
+   public Optional<T> findById(String id) {
         return Optional.ofNullable(store.get(id));
     }
 
@@ -29,7 +30,7 @@ public class Repository<T> {
 
     public List<T> findAll() { return new ArrayList<>(store.values()); }
 
-    public List<T> search(Predicate<T> condition) {
+   public List<T> search(Predicate<T> condition) {
         return store.values().stream().filter(condition).toList();
     }
 

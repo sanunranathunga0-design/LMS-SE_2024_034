@@ -1,5 +1,4 @@
 package lms.model;
-
 public class Member implements Comparable<Member> {
     private String memberId;
     private String name;
@@ -36,6 +35,11 @@ public class Member implements Comparable<Member> {
     public void incrementBorrowedCount() { setBorrowedCount(this.borrowedCount + 1); }
     public void decrementBorrowedCount() { setBorrowedCount(this.borrowedCount - 1); }
 
+    /**
+     * Natural order: MOST active member first (highest borrowedCount).
+     * Collections.sort(list) calls this method to decide which of two
+     * members comes first.
+     */
     @Override
     public int compareTo(Member other) {
         return Integer.compare(other.borrowedCount, this.borrowedCount);

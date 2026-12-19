@@ -5,8 +5,4 @@ public class Student extends Member {
     public Student(String memberId, String name) {
         super(memberId, name, STUDENT_BORROW_LIMIT);
     }
-    @Override
-    public String toString() {
-        return super.toString()+"\n--->>>>Student\n"+"Member ID = "+getMemberId()+"\nMember Name = "+getName()+"\nLimit = "+STUDENT_BORROW_LIMIT+"\nBorrowed Count = "+getBorrowedCount();
-    }
 }

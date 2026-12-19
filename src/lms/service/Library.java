@@ -1,5 +1,7 @@
 package lms.service;
 
+import lms.exception.ItemNotAvailableException;
+import lms.exception.MemberNotFoundException;
 import lms.model.Book;
 import lms.model.DVD;
 import lms.model.LibraryItem;
@@ -15,6 +17,8 @@ public class Library {
 
     private final List<LibraryItem> items = new ArrayList<>();
     private final List<Member> members = new ArrayList<>();
+
+    // ---- from Week 3 (unchanged) ----
 
     public void addItem(LibraryItem item) {
         items.add(item);
@@ -40,9 +44,30 @@ public class Library {
         }
     }
 
-
-    public void lend(Loanable thing, Member member) {
+    public void lend(Loanable thing, Member member) throws ItemNotAvailableException {
         thing.loan(member);
+    }
+    public Member findMember(String memberId) {
+        for (Member m : members) {
+            if (m.getMemberId().equals(memberId)) return m;
+        }
+        throw new MemberNotFoundException(memberId);
+    }
+    public LibraryItem findItem(String itemId) throws ItemNotAvailableException {
+        for (LibraryItem i : items) {
+            if (i.getId().equals(itemId)) return i;
+        }
+        throw new ItemNotAvailableException("No item with id '" + itemId + "'");
+    }
+
+    public void borrowItem(String itemId, String memberId) throws ItemNotAvailableException {
+        Member member = findMember(memberId);
+        LibraryItem item = findItem(itemId);
+        item.loan(member);
+    }
+
+    public void returnItem(String itemId) throws ItemNotAvailableException {
+        findItem(itemId).returnItem();
     }
 
     public void reserveIfPossible(LibraryItem item, Member member) {
@@ -52,8 +77,6 @@ public class Library {
             System.out.println(item.getTitle() + " cannot be reserved.");
         }
     }
-
-
     public void printMembersByActivity() {
         List<Member> sorted = new ArrayList<>(members);
         Collections.sort(sorted);

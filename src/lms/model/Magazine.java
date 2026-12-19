@@ -15,4 +15,3 @@ public class Magazine extends LibraryItem {
         return daysLate * 5.0;
     }
 }
-

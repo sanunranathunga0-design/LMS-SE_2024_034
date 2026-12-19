@@ -13,10 +13,8 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 public class Library {
-
-    private final Repository<LibraryItem> items = new Repository<>(LibraryItem::getId);
+private final Repository<LibraryItem> items = new Repository<>(LibraryItem::getId);
     private final Repository<Member> members = new Repository<>(Member::getMemberId);
-
 
     public void addItem(LibraryItem item) {
         items.add(item);
@@ -42,6 +40,8 @@ public class Library {
             System.out.println(item.getTitle() + ": " + item.calculateLateFee(daysLate));
         }
     }
+
+
     public void lend(Loanable thing, Member member) throws ItemNotAvailableException {
         thing.loan(member);
     }

@@ -1,5 +1,6 @@
 package lms.ui;
 
+import lms.exception.DataAccessException;
 import lms.exception.ItemNotAvailableException;
 import lms.exception.MemberNotFoundException;
 import lms.model.*;
@@ -25,6 +26,8 @@ public class MainFrame extends JFrame {
     private final JButton borrowButton = new JButton("Borrow");
     private final JButton returnButton = new JButton("Return");
     private final JButton reportButton = new JButton("Loan Report");
+    private final JButton historyButton = new JButton("Loan History");
+    private final JButton newMemberButton = new JButton("New Member...");
     private final JTextField searchField = new JTextField(16);
     private final JButton searchButton = new JButton("Search");
 
@@ -54,9 +57,18 @@ public class MainFrame extends JFrame {
         form.add(new JLabel(""));         form.add(addButton);
         JPanel west = new JPanel(new BorderLayout());
         west.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 4));
+        JPanel tools = new JPanel(new GridLayout(0, 1, 6, 6));
+        tools.setBorder(BorderFactory.createTitledBorder("Library"));
+        tools.add(newMemberButton);
+        tools.add(reportButton);
+        tools.add(historyButton);
+        JPanel toolsHolder = new JPanel(new BorderLayout());
+        toolsHolder.setBorder(BorderFactory.createEmptyBorder(10, 0, 0, 0));
+        toolsHolder.add(tools, BorderLayout.NORTH);
         west.add(form, BorderLayout.NORTH);
+        west.add(toolsHolder, BorderLayout.CENTER);
 
-       JLabel heading = new JLabel("Library Management System", SwingConstants.CENTER);
+        JLabel heading = new JLabel("Library Management System", SwingConstants.CENTER);
         heading.setFont(heading.getFont().deriveFont(Font.BOLD, 20f));
         heading.setBorder(BorderFactory.createEmptyBorder(10, 0, 6, 0));
         JPanel searchBar = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 2));
@@ -67,12 +79,11 @@ public class MainFrame extends JFrame {
         north.add(heading, BorderLayout.NORTH);
         north.add(searchBar, BorderLayout.CENTER);
 
-        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 6));
+       JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 6));
         buttons.add(new JLabel("Member:"));
         buttons.add(memberBox);
         buttons.add(borrowButton);
         buttons.add(returnButton);
-        buttons.add(reportButton);
         JPanel south = new JPanel(new BorderLayout());
         south.add(statusLabel, BorderLayout.WEST);
         south.add(buttons, BorderLayout.EAST);
@@ -93,7 +104,7 @@ public class MainFrame extends JFrame {
         refreshTable();
     }
 
-   private void wireEvents() {
+    private void wireEvents() {
         addButton.addActionListener(e -> onAdd());
         borrowButton.addActionListener(e -> onBorrow());
         returnButton.addActionListener(e -> onReturn());
@@ -101,6 +112,8 @@ public class MainFrame extends JFrame {
         searchField.addActionListener(e -> refreshTable());   // Enter key
         reportButton.addActionListener(e -> JOptionPane.showMessageDialog(this,
                 controller.loanReport(), "Loan report", JOptionPane.INFORMATION_MESSAGE));
+        historyButton.addActionListener(e -> onHistory());
+        newMemberButton.addActionListener(e -> onNewMember());
     }
 
     private void onAdd() {
@@ -110,7 +123,7 @@ public class MainFrame extends JFrame {
             setStatus("Added " + titleField.getText().trim());
             idField.setText(""); titleField.setText(""); detailField.setText("");
             refreshTable();
-        } catch (IllegalArgumentException ex) {
+        } catch (IllegalArgumentException | DataAccessException ex) {
             showError("Cannot add item", ex.getMessage());
         }
     }
@@ -127,6 +140,8 @@ public class MainFrame extends JFrame {
             showError("Cannot borrow", ex.getMessage());
         } catch (MemberNotFoundException ex) {
             showError("Unknown member", ex.getMessage());
+        } catch (DataAccessException ex) {
+            showError("Database problem", ex.getMessage());
         }
     }
 
@@ -139,9 +154,46 @@ public class MainFrame extends JFrame {
             refreshTable();
         } catch (ItemNotAvailableException ex) {
             showError("Cannot return", ex.getMessage());
+        } catch (DataAccessException ex) {
+            showError("Database problem", ex.getMessage());
         }
     }
-private String selectedItemId() {
+
+    private void onNewMember() {
+        JTextField id = new JTextField(10);
+        JTextField name = new JTextField(16);
+        JComboBox<String> type = new JComboBox<>(new String[]{"Student", "Staff"});
+        JPanel panel = new JPanel(new GridLayout(0, 2, 6, 6));
+        panel.add(new JLabel("Member ID:")); panel.add(id);
+        panel.add(new JLabel("Name:"));      panel.add(name);
+        panel.add(new JLabel("Type:"));      panel.add(type);
+        int choice = JOptionPane.showConfirmDialog(this, panel, "New member",
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        if (choice != JOptionPane.OK_OPTION) return;
+        try {
+            controller.addMember((String) type.getSelectedItem(), id.getText().trim(), name.getText());
+            loadMembers();
+            setStatus("Member " + name.getText().trim() + " registered");
+        } catch (IllegalArgumentException | DataAccessException ex) {
+            showError("Cannot add member", ex.getMessage());
+        }
+    }
+
+    private void onHistory() {
+        String[] cols = {"Borrowed at", "Item", "Member", "Returned at"};
+        DefaultTableModel model = new DefaultTableModel(cols, 0);
+        try {
+            for (String[] row : controller.loanHistory()) model.addRow(row);
+        } catch (DataAccessException ex) {
+            showError("Database problem", ex.getMessage());
+            return;
+        }
+        JScrollPane pane = new JScrollPane(new JTable(model));
+        pane.setPreferredSize(new Dimension(620, 180));
+        JOptionPane.showMessageDialog(this, pane, "Loan history", JOptionPane.PLAIN_MESSAGE);
+    }
+
+    private String selectedItemId() {
         int row = table.getSelectedRow();
         if (row < 0) {
             JOptionPane.showMessageDialog(this, "Select a row in the table first.",

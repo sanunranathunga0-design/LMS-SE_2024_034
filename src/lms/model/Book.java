@@ -21,6 +21,7 @@ public class Book extends LibraryItem implements Reservable {
         return daysLate * 10.0;
     }
 
+
     @Override
     public void reserve(Member member) {
         if (reservedBy != null) {

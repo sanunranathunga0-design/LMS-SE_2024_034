@@ -18,24 +18,24 @@ public class Library {
     private final List<LibraryItem> items = new ArrayList<>();
     private final List<Member> members = new ArrayList<>();
 
-    // ---- from Week 3 (unchanged) ----
 
     public void addItem(LibraryItem item) {
         items.add(item);
-        System.out.println("Added via addItem(LibraryItem): " + item.getTitle());
     }
 
     public void addItem(Book book) {
         items.add(book);
-        System.out.println("Added via addItem(Book): " + book.getTitle());
     }
 
     public void addItem(DVD dvd) {
         items.add(dvd);
-        System.out.println("Added via addItem(DVD): " + dvd.getTitle());
     }
 
     public void addMember(Member member) { members.add(member); }
+    public boolean hasItem(String itemId) {
+        for (LibraryItem i : items) if (i.getId().equals(itemId)) return true;
+        return false;
+    }
 
     public void printAllLateFees(int daysLate) {
         System.out.println("--- Late fees if " + daysLate + " day(s) late ---");
@@ -43,12 +43,11 @@ public class Library {
             System.out.println(item.getTitle() + ": " + item.calculateLateFee(daysLate));
         }
     }
-
     public void lend(Loanable thing, Member member) throws ItemNotAvailableException {
         thing.loan(member);
     }
 
-    public Member findMember(String memberId) {
+   public Member findMember(String memberId) {
         for (Member m : members) {
             if (m.getMemberId().equals(memberId)) return m;
         }
@@ -62,7 +61,7 @@ public class Library {
         throw new ItemNotAvailableException("No item with id '" + itemId + "'");
     }
 
-    public void borrowItem(String itemId, String memberId) throws ItemNotAvailableException {
+   public void borrowItem(String itemId, String memberId) throws ItemNotAvailableException {
         Member member = findMember(memberId);
         LibraryItem item = findItem(itemId);
         item.loan(member);

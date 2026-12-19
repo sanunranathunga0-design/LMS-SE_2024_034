@@ -47,12 +47,14 @@ public class Library {
     public void lend(Loanable thing, Member member) throws ItemNotAvailableException {
         thing.loan(member);
     }
+
     public Member findMember(String memberId) {
         for (Member m : members) {
             if (m.getMemberId().equals(memberId)) return m;
         }
         throw new MemberNotFoundException(memberId);
     }
+
     public LibraryItem findItem(String itemId) throws ItemNotAvailableException {
         for (LibraryItem i : items) {
             if (i.getId().equals(itemId)) return i;
@@ -69,7 +71,6 @@ public class Library {
     public void returnItem(String itemId) throws ItemNotAvailableException {
         findItem(itemId).returnItem();
     }
-
     public void reserveIfPossible(LibraryItem item, Member member) {
         if (item instanceof Reservable r) {
             r.reserve(member);
@@ -77,6 +78,7 @@ public class Library {
             System.out.println(item.getTitle() + " cannot be reserved.");
         }
     }
+
     public void printMembersByActivity() {
         List<Member> sorted = new ArrayList<>(members);
         Collections.sort(sorted);

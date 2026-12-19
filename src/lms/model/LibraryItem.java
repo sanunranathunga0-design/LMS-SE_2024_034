@@ -1,8 +1,6 @@
 package lms.model;
 
 import lms.exception.ItemNotAvailableException;
-
-
 public abstract class LibraryItem implements Loanable {
     private String id;
     private String title;
@@ -50,7 +48,7 @@ public abstract class LibraryItem implements Loanable {
         if (!isBorrowed) {
             throw new ItemNotAvailableException(title + " is not on loan.");
         }
-        borrower.decrementBorrowedCount();
+        borrower.decrementBorrowedCount();   // free the member's slot
         borrower = null;
         isBorrowed = false;
         System.out.println(title + " returned.");

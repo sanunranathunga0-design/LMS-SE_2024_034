@@ -1,0 +1,5 @@
+*.db
+*.jar
+lib/
+out/
+.idea/
